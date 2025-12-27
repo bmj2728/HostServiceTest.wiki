@@ -569,25 +569,26 @@ for {
 }
 ```
 
-### Pattern: Directory Traversal
+### Pattern: Directory Listing
 
 ```go
-func walkDir(ctx context.Context, client hostserve.IHostServices, rootDir, path string) error {
-    entries, err := client.ReadDir(ctx, rootDir, path)
-    if err != nil {
-        return err
-    }
-
-    for _, entry := range entries {
-        fullPath := filepath.Join(path, entry.Name())
-        if entry.IsDir() {
-            walkDir(ctx, client, rootDir, fullPath)
-        } else {
-            fmt.Printf("File: %s\n", fullPath)
-        }
-    }
-    return nil
+// List all files in a directory (from filelister plugin)
+entries, err := hostServiceClient.ReadDir(ctx, rootDir, path)
+if err != nil {
+    return err
 }
+
+var buf bytes.Buffer
+for _, entry := range entries {
+    if entry.IsDir() {
+        buf.WriteString(fmt.Sprintf("[DIR]  %s\n", entry.Name()))
+    } else {
+        buf.WriteString(fmt.Sprintf("[FILE] %s\n", entry.Name()))
+    }
+}
+
+// Save results
+err = hostServiceClient.WriteFile(ctx, rootDir, "file_list.txt", buf.Bytes(), 0644)
 ```
 
 ### Pattern: Safe File Update
