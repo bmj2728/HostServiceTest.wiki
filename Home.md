@@ -185,4 +185,3 @@ MIT License - provided as-is for educational purposes.
 ---
 
 **Questions?** This project exists to help the community understand production-ready patterns for go-plugin. Open an issue if anything is unclear.
-
